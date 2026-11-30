@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/jnslmk/kleinanzeigen-mcp/compare/v0.1.7...v0.1.8) (2026-11-30)
+
+
+### Bug Fixes
+
+* **urls:** skip attribute filter segments when reading the place ([b0b18aa](https://github.com/jnslmk/kleinanzeigen-mcp/commit/b0b18aa2951ada35de7f9cb063c8594f13206028))
+
 ## [0.1.7](https://github.com/jnslmk/kleinanzeigen-mcp/compare/v0.1.6...v0.1.7) (2026-11-30)
 
 
