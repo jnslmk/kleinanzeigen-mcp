@@ -40,6 +40,8 @@ from utils.parse_kleinanzeigen_url import (
     parse_kleinanzeigen_url,
 )
 
+from kleinanzeigen_mcp.urls import fix_location_url
+
 log = logging.getLogger("kleinanzeigen-mcp")
 
 # Chromium contexts are the memory hog here — each one is a browser profile.
@@ -597,7 +599,7 @@ async def parse_search_url(
     deciding whether `search_listings` is enough or `search_by_url` is required.
     This makes no network request.
     """
-    parsed = parse_kleinanzeigen_url(url)
+    parsed = fix_location_url(url, parse_kleinanzeigen_url(url))
     params, unmapped = map_to_inserate_params(parsed)
     return {"search_listings_args": params, "unmapped_filters": unmapped}
 

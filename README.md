@@ -113,6 +113,12 @@ HTML route (`/s-preis:80:300/s-seite:1`). The old `/preis:80:300/...` route
 returns JSON with HTTP 200, which the HTML scraper silently treated as an empty
 successful search. Drop this patch when upstream corrects its URL builder.
 
+`patches/exclude-nearby-filler.patch` drops the "Weitere Ergebnisse in anderen
+Orten" list (`#srchrslt-adtable-altads`) that Kleinanzeigen appends to a
+location search with few local hits. Those cards are listings from anywhere in
+Germany, and returning them made every location filter look ignored. Drop it if
+upstream starts scoping its card selector to the real result list.
+
 Run the live regression check against the deployed MCP after scraper updates:
 
 ```bash

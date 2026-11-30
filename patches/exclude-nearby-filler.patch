@@ -1,0 +1,19 @@
+diff --git a/scrapers/inserate_ultra_optimized.py b/scrapers/inserate_ultra_optimized.py
+index a78f5ea..56dd73f 100644
+--- a/scrapers/inserate_ultra_optimized.py
++++ b/scrapers/inserate_ultra_optimized.py
+@@ -136,7 +136,13 @@ class UltraOptimizedScraper:
+             # Use more specific selector to reduce DOM traversal
+             # NOTE: Astro relaunch dropped the .ad-listitem wrapper — match
+             # listing articles directly (still skips top-ads via class check).
+-            items = await page.query_selector_all("article[data-adid]")
++            # A location search with few local hits pads the page with a
++            # second list, "Weitere Ergebnisse in anderen Orten"
++            # (#srchrslt-adtable-altads), of listings from anywhere in
++            # Germany. Those are not results for the requested area.
++            items = await page.query_selector_all(
++                "article[data-adid]:not(#srchrslt-adtable-altads article)"
++            )
+ 
+             results = []
+ 
