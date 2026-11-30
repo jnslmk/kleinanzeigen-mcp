@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.7](https://github.com/jnslmk/kleinanzeigen-mcp/compare/v0.1.6...v0.1.7) (2026-11-30)
+
+
+### Bug Fixes
+
+* **docker:** install libatomic1 before playwright ([3585a50](https://github.com/jnslmk/kleinanzeigen-mcp/commit/3585a50ec33ebda0c53b65d37bd1e13761cde052))
+* **search:** drop nationwide filler from location searches ([5c8ccc3](https://github.com/jnslmk/kleinanzeigen-mcp/commit/5c8ccc3c95c2b2a0a044ea7f7c56029092e465d8))
+
 ## [0.1.6](https://github.com/jnslmk/kleinanzeigen-mcp/compare/v0.1.5...v0.1.6) (2026-09-30)
 
 
