@@ -25,6 +25,17 @@ class FixLocationUrlTests(unittest.TestCase):
             fixed, {"category_id": 217, "location": "braunschweig", "category_slug": "s-fahrraeder", "radius": 10}
         )
 
+    def test_attribute_filter_segments_are_not_the_place(self) -> None:
+        fixed = fix_location_url(
+            "https://www.kleinanzeigen.de/s-braunschweig/anbieter:privat/thinkpad-t14/k0l2448r20", {}
+        )
+        self.assertEqual((fixed["location"], fixed["path_keyword"]), ("braunschweig", "thinkpad t14"))
+        fixed = fix_location_url(
+            "https://www.kleinanzeigen.de/s-wohnung-mieten/braunschweig/anbieter:privat/anzeige:angebote/c203l2448r10",
+            {},
+        )
+        self.assertEqual((fixed["location"], fixed["category_slug"]), ("braunschweig", "s-wohnung-mieten"))
+
     def test_url_without_location_code_is_untouched(self) -> None:
         upstream = {"query": "fahrrad"}
         self.assertIs(fix_location_url("https://www.kleinanzeigen.de/s-seite:1?keywords=fahrrad", upstream), upstream)

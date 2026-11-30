@@ -20,7 +20,10 @@ from typing import Any
 from urllib.parse import unquote, urlparse
 
 _LOCATION_CODE = re.compile(r"^(k\d+)?(?:c\d+)?l\d+(?:r(\d+))?$")
-_NON_TERM_SEGMENT = re.compile(r"^(?:s-)?(?:preis|seite):")
+# Price, page and attribute filters (preis:10:50, seite:2, anbieter:privat,
+# anzeige:angebote) are `name:value` path segments; none of them is a place or
+# a keyword.
+_NON_TERM_SEGMENT = re.compile(r":")
 
 
 def fix_location_url(url: str, parsed: dict[str, Any]) -> dict[str, Any]:
@@ -34,7 +37,7 @@ def fix_location_url(url: str, parsed: dict[str, Any]) -> dict[str, Any]:
 
     has_keyword = match.group(1) is not None
     has_category = "c" in segments[-1].split("l", 1)[0]
-    terms = [s for s in segments[:-1] if not _NON_TERM_SEGMENT.match(s)]
+    terms = [s for s in segments[:-1] if not _NON_TERM_SEGMENT.search(s)]
 
     fixed = {
         k: v
