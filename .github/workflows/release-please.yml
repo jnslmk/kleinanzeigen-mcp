@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   release-please:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       # Tags pushed with GITHUB_TOKEN deliberately fire no workflow events, so
       # build.yml would never see the release tag; a GitHub App token's push
