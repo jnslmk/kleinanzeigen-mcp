@@ -1,0 +1,13 @@
+# Direct dependencies of the image. requirements.txt is the compiled lock the
+# Dockerfile installs; after editing this file, rebuild it with:
+#   uv pip compile requirements.in --output-file=requirements.txt --universal --python-version=3.13
+aiohttp==3.14.5
+fastapi==0.165.0
+fastmcp==4.2.6
+httpx==0.29.0
+loguru==0.8.0
+playwright==1.65.2
+python-multipart==0.0.34
+setuptools==84.2.1
+uvicorn==0.55.0
+uvloop==0.23.0

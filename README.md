@@ -131,11 +131,12 @@ the requested bounds.
 
 ### Automated upstream updates
 
-Renovate watches upstream `main` and opens a PR bumping `UPSTREAM_SHA` within
-an hour of each upstream commit (hourly run dedicated to the pin; a weekly
-pass covers the base image). Pin PRs are never automerged, and the patch
+Renovate watches upstream `main` and opens a PR bumping `UPSTREAM_SHA`,
+normally within a day of an upstream commit (a pass dedicated to the pin is
+scheduled twice a day, and GitHub may delay or drop scheduled runs; a weekly
+pass covers everything else). Pin PRs are never automerged, and the patch
 `--check` above is the compatibility gate: any PR whose pin outgrows the
-patch goes red in CI.
+patch fails the `test` check, which names the patch.
 
 Turning a red pin PR green is an AI-agent job: point a coding-agent session
 at the PR and have it review the upstream diff

@@ -1,14 +1,14 @@
 name: Renovate
 
 on:
+  # GitHub starts scheduled runs late and sometimes drops them, so these times
+  # are targets, not guarantees. Both avoid the busy start of the hour.
   schedule:
     # Weekly full pass over every enabled manager.
-    - cron: "0 3 * * 1"
-    # Hourly scraper-only pass: Kleinanzeigen's markup can change without
-    # notice, so the upstream pin is the one dependency worth picking up
-    # same-day. Everything except the pinned upstream repo is disabled in
-    # this run.
-    - cron: "17 * * * *"
+    - cron: "37 2 * * 1"
+    # Twice-daily pass for the pinned upstream scraper only: Kleinanzeigen's
+    # markup can change without notice, so that pin should not wait a week.
+    - cron: "43 4,16 * * *"
   workflow_dispatch:
 
 permissions:
@@ -21,25 +21,29 @@ concurrency:
 jobs:
   renovate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - name: Select hourly upstream-only discovery
+      - name: Select upstream-only discovery
         env:
-          HOURLY: ${{ github.event.schedule == '17 * * * *' }}
+          UPSTREAM_ONLY: ${{ github.event.schedule == '43 4,16 * * *' }}
         run: |
-          if [ "$HOURLY" = true ]; then
-            jq '.packageRules += [{"matchPackageNames": ["!ebay-kleinanzeigen-api"], "enabled": false}]' \
+          if [ "$UPSTREAM_ONLY" = true ]; then
+            # Without pruneStaleBranches=false, Renovate treats the branches of
+            # everything disabled here as obsolete and closes their PRs.
+            jq '.pruneStaleBranches = false
+              | .packageRules += [{"matchPackageNames": ["!ebay-kleinanzeigen-api"], "enabled": false}]' \
               .github/renovate-config.json > "$RUNNER_TEMP/renovate.json"
           else
             cp .github/renovate-config.json "$RUNNER_TEMP/renovate.json"
           fi
 
       - name: Run Renovate
-        uses: renovatebot/github-action@v46.3.1
+        uses: renovatebot/github-action@dcfba84a42d1b5d5e49bf131b1bf53511851a123 # v46.3.1
         with:
           configurationFile: ${{ runner.temp }}/renovate.json
           token: ${{ secrets.RENOVATE_TOKEN }}

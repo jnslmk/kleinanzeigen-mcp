@@ -7,14 +7,41 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# A new push to a PR cancels its older run. Main and tag runs each get a group
+# of their own: a shared group would still drop queued runs.
+concurrency:
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Check that patches/ still applies to the pinned scraper
+        run: scripts/check-patches.sh
+
   # Built on native runners per architecture rather than one job under QEMU:
   # `playwright install chromium` plus the pip build is painfully slow emulated.
   build:
+    name: build (${{ matrix.platform }})
+    # A patch that no longer applies fails in `test`, with the reason, instead
+    # of a second time somewhere inside the image build.
+    needs: test
     strategy:
       fail-fast: false
       matrix:
@@ -24,18 +51,21 @@ jobs:
           - platform: linux/arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Set up Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -47,19 +77,48 @@ jobs:
         env:
           MATRIX_PLATFORM: ${{ matrix.platform }}
 
-      - name: Build and push by digest
-        id: build
-        uses: docker/build-push-action@v6
+      - name: Build image for testing
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           platforms: ${{ matrix.platform }}
           cache-from: type=gha,scope=${{ matrix.platform }}
           cache-to: type=gha,mode=max,scope=${{ matrix.platform }}
-          # PRs build to validate only; nothing is published.
-          outputs: >-
-            ${{ github.event_name == 'pull_request'
-              && 'type=cacheonly'
-              || format('type=image,name={0}/{1},push-by-digest=true,name-canonical=true,push=true', env.REGISTRY, env.IMAGE_NAME) }}
+          load: true
+          provenance: false
+          tags: kleinanzeigen-mcp:ci
+
+      - name: Test the patched scraper against saved HTML
+        run: >-
+          docker run --rm --network none -v "$PWD/tests/image:/app/tests:ro"
+          kleinanzeigen-mcp:ci python -m unittest discover -s tests -v
+
+      - name: Start the image and check /healthz
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:8000:8000 kleinanzeigen-mcp:ci
+          for _ in $(seq 60); do
+            if curl -fsS http://127.0.0.1:8000/healthz; then
+              exit 0
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' smoke)" != true ]; then
+              break
+            fi
+            sleep 1
+          done
+          echo "::error title=Smoke test failed::The image did not answer /healthz."
+          docker logs smoke
+          exit 1
+
+      # Same builder as above, so this only exports and uploads the layers that
+      # were just tested.
+      - name: Push by digest
+        id: build
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
 
       - name: Export digest
         if: github.event_name != 'pull_request'
@@ -71,7 +130,7 @@ jobs:
 
       - name: Upload digest
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: digest-${{ steps.platform.outputs.slug }}
           path: /tmp/digests/*
@@ -81,25 +140,26 @@ jobs:
   # Stitches the per-architecture images into one multi-arch manifest so a
   # plain `docker pull` resolves correctly on both amd64 and arm64.
   merge:
-    needs: build
+    needs: [test, build]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
       packages: write
     steps:
       - name: Download digests
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: /tmp/digests
           pattern: digest-*
           merge-multiple: true
 
       - name: Set up Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -107,7 +167,7 @@ jobs:
 
       - name: Docker metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
