@@ -34,9 +34,8 @@ jobs:
         run: |
           if [ "$UPSTREAM_ONLY" = true ]; then
             # Without pruneStaleBranches=false, Renovate treats the branches of
-            # everything disabled here as obsolete and closes their PRs.
-            jq '.pruneStaleBranches = false
-              | .packageRules += [{"matchPackageNames": ["!ebay-kleinanzeigen-api"], "enabled": false}]' \
+            # every manager left out here as obsolete and closes their PRs.
+            jq '.pruneStaleBranches = false | .enabledManagers = ["custom.regex"]' \
               .github/renovate-config.json > "$RUNNER_TEMP/renovate.json"
           else
             cp .github/renovate-config.json "$RUNNER_TEMP/renovate.json"
