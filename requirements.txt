@@ -59,14 +59,14 @@ dnspython==2.9.2
 docstring-parser==0.18.0
     # via cyclopts
 email-validator==2.4.0
-    # via pydantic
+    # via fastmcp-slim
 exceptiongroup==1.3.2
     # via fastmcp-slim
-fastapi==0.165.0
+fastapi==0.169.1
     # via -r requirements.in
-fastmcp==4.2.6
+fastmcp==4.2.11
     # via -r requirements.in
-fastmcp-slim==4.2.6
+fastmcp-slim==4.2.11
     # via fastmcp
 frozenlist==1.8.0
     # via
@@ -141,7 +141,7 @@ pathable==0.6.0
     # via jsonschema-path
 platformdirs==4.14.9
     # via fastmcp-slim
-playwright==1.65.2
+playwright==1.66.1
     # via -r requirements.in
 propcache==0.5.4
     # via
@@ -175,7 +175,7 @@ python-dotenv==1.2.4
     # via
     #   fastmcp-slim
     #   pydantic-settings
-python-multipart==0.0.34
+python-multipart==0.0.37
     # via
     #   -r requirements.in
     #   fastmcp-slim
@@ -214,6 +214,7 @@ starlette==1.10.0
     #   sse-starlette
 truststore==0.10.5 ; sys_platform != 'emscripten'
     # via
+    #   fastmcp-slim
     #   httpcore2
     #   httpx2
 typing-extensions==4.16.0
@@ -237,12 +238,12 @@ typing-inspection==0.4.5
     #   pydantic-settings
 uncalled-for==0.6.3
     # via fastmcp-slim
-uvicorn==0.55.0
+uvicorn==0.58.0
     # via
     #   -r requirements.in
     #   fastmcp-slim
     #   mcp
-uvloop==0.23.0
+uvloop==0.24.0
     # via -r requirements.in
 watchfiles==1.3.0
     # via fastmcp-slim
