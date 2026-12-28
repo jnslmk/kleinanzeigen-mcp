@@ -4,8 +4,12 @@
   "repositories": ["jnslmk/kleinanzeigen-mcp"],
   "onboarding": false,
   "requireConfig": "optional",
-  "extends": ["config:recommended"],
-  "enabledManagers": ["custom.regex", "dockerfile", "github-actions"],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "enabledManagers": ["custom.regex", "dockerfile", "github-actions", "pip-compile"],
+  "pip-compile": {
+    "managerFilePatterns": ["/(^|/)requirements\\.txt$/"],
+    "lockFileMaintenance": { "enabled": true, "schedule": ["at any time"] }
+  },
   "prConcurrentLimit": 5,
   "assignees": ["jnslmk"],
   "assignAutomerge": true,
@@ -33,6 +37,12 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["python", "docker.io/library/python"],
       "allowedVersions": "<3.14",
+      "automerge": false
+    },
+    {
+      "description": "One reviewed PR for the image's Python dependencies",
+      "matchManagers": ["pip-compile"],
+      "groupName": "python dependencies",
       "automerge": false
     },
     {

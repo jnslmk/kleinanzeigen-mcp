@@ -4,7 +4,7 @@ ARG UPSTREAM_REPO=https://github.com/DanielWTE/ebay-kleinanzeigen-api.git
 # Pinned deliberately. We import upstream's scraper functions directly rather
 # than going through its HTTP API, so an unreviewed upstream refactor would
 # break this image at runtime. Renovate opens bump PRs automatically (upstream
-# main is watched hourly); merging still requires a green build, a reworked
+# main is checked twice a day); merging still requires a green build, a reworked
 # patch if it drifted, and a smoke test — see README, "Upgrading the scraper".
 #
 # 2026-09-07 bump (1129536 -> da2fb02): Kleinanzeigen's Astro relaunch (early
@@ -13,7 +13,7 @@ ARG UPSTREAM_REPO=https://github.com/DanielWTE/ebay-kleinanzeigen-api.git
 # restores adid/url/title/location but still misses price, description and
 # date, so patches/astro-results-fields.patch (applied below) adds fallbacks
 # for those. Keep the patch in sync when moving the pin — `git apply --check`
-# fails loudly on drift.
+# fails loudly on drift (scripts/check-patches.sh says which patch).
 ARG UPSTREAM_SHA=da2fb0204198253e6b798c0a4cadb06e73fd2438
 
 ENV PYTHONUNBUFFERED=1 \
@@ -40,7 +40,9 @@ RUN git clone --filter=blob:none "${UPSTREAM_REPO}" upstream \
     && git -C upstream apply /tmp/patches/*.patch \
     && rm -rf upstream/.git upstream/tests /tmp/patches
 
-RUN pip install aiohttp fastapi httpx loguru playwright python-multipart uvicorn uvloop
+# Locked, so one commit always installs the same versions. See requirements.in.
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
 
 # Ahead of the source copy: a ~100 MB browser download should not be redone
 # every time this project's own code changes.
@@ -48,7 +50,9 @@ RUN playwright install --with-deps chromium
 
 COPY pyproject.toml README.md ./
 COPY kleinanzeigen_mcp ./kleinanzeigen_mcp
-RUN pip install .
+# Nothing is resolved here: `pip check` fails the build if pyproject.toml asks
+# for something the lock does not provide.
+RUN pip install --no-deps --no-build-isolation . && pip check
 
 # Chromium lives in PLAYWRIGHT_BROWSERS_PATH, which root just wrote to; hand it
 # to the unprivileged user the container actually runs as.

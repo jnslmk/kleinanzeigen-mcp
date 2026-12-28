@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!--
+  Hand-written stand-in for a Kleinanzeigen results page: the card markup of the
+  Astro layout (December 2026), with invented listings. Keep it free of real ads.
+-->
+<html lang="de">
+<head><meta charset="utf-8"><title>Suchergebnisse</title></head>
+<body>
+<article data-adid="1000000001" data-href="/s-anzeige/beispiel-notebook/1000000001-1-1">
+  <script type="application/ld+json">{"@type": "ImageObject", "title": "Beispiel Notebook", "description": "Volle Beschreibung aus den strukturierten Daten.\nZweite Zeile."}</script>
+  <div>
+    <div class="text-bodyRegular">
+      <div><span>12345 Musterstadt</span></div>
+      <div><span>Gestern, 19:50</span></div>
+    </div>
+    <h3 class="text-title3 font-strong"><a href="/s-anzeige/beispiel-notebook/1000000001-1-1">Beispiel Notebook</a></h3>
+    <p class="mb-xsmall text-bodyRegular">Volle Beschreibung aus den...</p>
+    <div class="flex"><p class="my-xsmall text-title3 font-strong text-secondary">1.250 € VB</p></div>
+  </div>
+</article>
+<article data-adid="1000000002" data-href="/s-anzeige/beispiel-fahrrad/1000000002-2-2">
+  <div>
+    <div class="text-bodyRegular">
+      <div><span>54321 Beispielhausen</span></div>
+      <div><span>26.04.2026</span></div>
+    </div>
+    <h3 class="text-title3 font-strong"><a href="/s-anzeige/beispiel-fahrrad/1000000002-2-2">Beispiel Fahrrad</a></h3>
+    <p class="mb-xsmall text-bodyRegular">Beschreibung nur auf der Karte.</p>
+    <div class="flex"><p class="my-xsmall text-title3 font-strong text-secondary">80 €</p></div>
+  </div>
+</article>
+<!-- "Weitere Ergebnisse in anderen Orten": not results for the searched area. -->
+<ul id="srchrslt-adtable-altads">
+  <li>
+    <article data-adid="1000000003" data-href="/s-anzeige/weit-weg/1000000003-3-3">
+      <p class="my-xsmall font-strong">5 €</p>
+    </article>
+  </li>
+</ul>
+</body>
+</html>
