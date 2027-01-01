@@ -28,7 +28,9 @@ class SearchResultFieldTests(unittest.IsolatedAsyncioTestCase):
         self.listings = {listing["adid"]: listing for listing in listings}
 
     def test_nearby_filler_is_excluded(self) -> None:
-        self.assertEqual(set(self.listings), {"1000000001", "1000000002"})
+        self.assertEqual(
+            set(self.listings), {"1000000001", "1000000002", "1000000004"}
+        )
 
     def test_price(self) -> None:
         self.assertEqual(self.listings["1000000001"]["price"], "1250")
@@ -49,6 +51,12 @@ class SearchResultFieldTests(unittest.IsolatedAsyncioTestCase):
             self.listings["1000000001"]["published_at"], f"{yesterday.isoformat()}T19:50:00"
         )
         self.assertEqual(self.listings["1000000002"]["published_at"], "2026-04-26T00:00:00")
+
+    def test_top_ad_date_from_astro_preview(self) -> None:
+        top_ad = self.listings["1000000004"]
+        self.assertEqual(top_ad["published_at"], "2026-05-01T00:00:00")
+        self.assertTrue(top_ad["is_top_ad"])
+        self.assertFalse(self.listings["1000000001"]["is_top_ad"])
 
 
 if __name__ == "__main__":
