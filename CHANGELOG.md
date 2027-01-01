@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9](https://github.com/jnslmk/kleinanzeigen-mcp/compare/v0.1.8...v0.1.9) (2027-01-01)
+
+
+### Bug Fixes
+
+* **scraper:** read top-ad dates from Astro preview data ([#29](https://github.com/jnslmk/kleinanzeigen-mcp/issues/29)) ([83f7167](https://github.com/jnslmk/kleinanzeigen-mcp/commit/83f71676f5f083f0bff876eaff9f2b79527f281d))
+
 ## [0.1.8](https://github.com/jnslmk/kleinanzeigen-mcp/compare/v0.1.7...v0.1.8) (2026-11-30)
 
 
